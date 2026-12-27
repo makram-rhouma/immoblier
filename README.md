@@ -10,3 +10,7 @@ Vite, Three.js, Supabase, Netlify. `npm install`, `npm run dev`, `npm test`, `np
 4. `/admin` : changer le mot de passe dans Réglages, vérifier le numéro WhatsApp, ajouter la page Facebook, puis le premier bien.
 
 Les biens d'exemple (images 3D) disparaissent dès qu'un vrai bien est publié.
+
+## Annonces des propriétaires
+
+`/#deposer` ouvre le formulaire (sans compte). Les annonces et leurs photos restent privées (table `submissions`, bucket `drops`) jusqu’à « Valider et publier » dans l’onglet À valider de `/admin`.

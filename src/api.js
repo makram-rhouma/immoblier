@@ -8,6 +8,12 @@ async function call(path, init = {}) {
   const body = await r.json().catch(() => null); if (!r.ok) throw Object.assign(new Error(body?.message || 'offline'), { code: body?.code }); return body;
 }
 export const sendMessage = (m) => call('rpc/send_message', { method: 'POST', body: JSON.stringify({ p_kind: m.kind, p_listing: m.listing ?? null, p_name: m.name, p_phone: m.phone, p_body: m.body || '', p_day: m.day || null, p_slot: m.slot || '' }) });
+const rpc = (f, body) => call('rpc/' + f, { method: 'POST', body: JSON.stringify(body) });
+export const submitListing = (p) => rpc('submit_listing', { p }), submissionStatus = (p_token) => rpc('submission_status', { p_token }).then((r) => r[0]);
+export async function dropPhoto(token, i, blob) {
+  let r; try { r = await fetch(`${SUPA}/storage/v1/object/drops/${token}/${i}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`, { method: 'POST', body: blob, headers: { apikey: KEY, authorization: `Bearer ${KEY}`, 'content-type': blob.type }, signal: AbortSignal.timeout(60000) }); } catch { throw new Error('offline'); }
+  if (!r.ok && !/Duplicate|already exists/.test(await r.text())) throw new Error('offline'); // a retry after a lost answer finds its own photo
+}
 export async function load() {
   try {
     // shortcut: loads up to 1000 listings at once, filter on the server if the agency ever has more.

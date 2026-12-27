@@ -10,8 +10,8 @@ function paint(w, h, draw, repeat = true) {
 const speckle = (base, n, amt) => (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${rnd() > 0.5 ? '255,255,255' : '0,0,0'},${rnd() * amt})`; const s = 1 + rnd() * 3; g.fillRect(rnd() * w, rnd() * h, s, s); } };
 const planks = (base, n) => (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${rnd() > 0.5 ? '255,220,170' : '40,15,0'},${rnd() * 0.16})`; g.fillRect((i * w) / n, 0, w / n, h); g.fillStyle = 'rgba(20,8,0,.5)'; g.fillRect((i * w) / n, 0, 2, h); for (let k = 0; k < 14; k++) { g.fillStyle = `rgba(40,15,0,${rnd() * 0.12})`; g.fillRect((i * w) / n + rnd() * (w / n), rnd() * h, 1, 40 + rnd() * 120); } } };
 const paving = (base, line, n) => (g, w, h) => { speckle(base, 2500, 0.05)(g, w, h); const s = w / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = `rgba(${rnd() > 0.5 ? '255,255,255' : '0,0,0'},${rnd() * 0.07})`; g.fillRect(x * s, y * s, s, s); g.strokeStyle = line; g.lineWidth = 2; g.strokeRect(x * s, y * s, s, s); } };
-export function sign(text, { bg = '#14110c', fg = '#f5bd3d', w = 1024, h = 160, font = 700 } = {}) {
-  return paint(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = h * 0.62; do { g.font = `${font} ${s}px "Alexandria Variable", sans-serif`; s -= 4; } while (g.measureText(text).width > w * 0.9); g.fillText(text, w / 2, h * 0.54); }, false);
+export function sign(text, { bg = '#14124a', fg = '#ffc933', w = 1024, h = 160, font = 700 } = {}) {
+  return paint(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = h * 0.62; do { g.font = `${font} ${s}px Lalezar, sans-serif`; s -= 4; } while (g.measureText(text).width > w * 0.9); g.fillText(text, w / 2, h * 0.54); }, false);
 }
 
 /* ---------- Materials ---------- */
@@ -25,7 +25,7 @@ export function materials() {
     wood: tex(paint(512, 512, planks('#9a6234', 8)), 0.55, 1.6), deck: tex(paint(512, 512, planks('#b58a5c', 6)), 0.7, 1.4),
     pave: tex(paint(512, 512, paving('#d8d2c6', 'rgba(90,80,70,.35)', 4)), 0.85, 3), road: tex(paint(512, 512, speckle('#45474b', 16000, 0.08)), 0.95, 5), grass: tex(paint(512, 512, speckle('#7ea04a', 24000, 0.12)), 1, 6),
     earth: tex(paint(512, 512, (g, w, h) => { speckle('#8d6747', 9000, 0.12)(g, w, h); for (let i = 0; i < 9; i++) { g.fillStyle = `rgba(60,30,10,${0.08 + rnd() * 0.14})`; g.fillRect(0, rnd() * h, w, 8 + rnd() * 26); } }), 1, 6),
-    dark: M('#23262b', 0.45, { metalness: 0.5 }), white: M('#ffffff', 0.5), gold: M('#e6a92e', 0.28, { metalness: 0.85 }), blue: M('#1f62c9', 0.5), red: M('#c2202a', 0.7), terra: M('#c0633d', 0.85), rubber: M('#17181a', 0.9), yellow: M('#f2b632', 0.6), lemon: M('#f7c927', 0.6), pink: M('#e0438f', 0.8, { side: 2 }),
+    dark: M('#23262b', 0.45, { metalness: 0.5 }), white: M('#ffffff', 0.5), gold: M('#ffc933', 0.35, { metalness: 0.55 }), blue: M('#2436e8', 0.5), red: M('#ff3f86', 0.7), terra: M('#c0633d', 0.85), rubber: M('#17181a', 0.9), yellow: M('#ffc933', 0.6), lemon: M('#f7c927', 0.6), pink: M('#ff2f7d', 0.8, { side: 2 }),
     glass: M('#8fb4c6', 0.06, { metalness: 0.75, emissive: '#ffb65c', emissiveIntensity: 0 }), glassDark: M('#6f97ab', 0.06, { metalness: 0.8 }),
     clear: M('#dff0f5', 0.04, { transparent: true, opacity: 0.16, metalness: 0.2, depthWrite: false }), warm: M('#ffe2ae', 0.8, { emissive: '#ffb14d', emissiveIntensity: 0.25 }), bulb: M('#fff1cc', 0.4, { emissive: '#ffc45e', emissiveIntensity: 0.3 }),
     water: M('#2fb4cf', 0.05, { metalness: 0.25, emissive: '#17a8d0', emissiveIntensity: 0.08 }), leaves: M('#ffffff', 0.85, { side: 2, vertexColors: true }), trunk: M('#8a6a49', 0.95), frond: M('#ffffff', 0.8, { map: leaf, alphaTest: 0.35, side: 2 }),
@@ -146,22 +146,87 @@ export function cafe(k, name = 'CAFÉ') { // corner café: terrace, umbrellas, s
   for (const x of [-6.2, 6.2]) pot(k, x, 3, 'terra', 0.5);
 }
 export function cafeTable(k, x, z) { k.cyl('dark', 0.05, 0.72, x, 0.12, z); k.cyl('wood', 0.5, 0.05, x, 0.82, z); k.cyl('dark', 0.3, 0.04, x, 0.12, z); k.cyl('white', 0.07, 0.11, x + 0.16, 0.87, z, 0.09, 12); k.cyl('white', 0.07, 0.11, x - 0.2, 0.87, z + 0.1, 0.09, 12); for (const a of [0.6, 2.7, 4.6]) { const cx = x + Math.cos(a) * 0.95, cz = z + Math.sin(a) * 0.95; k.box('wood', 0.45, 0.05, 0.45, cx, 0.55, cz, -a); k.box('wood', 0.05, 0.5, 0.45, cx + Math.cos(a) * 0.22, 0.6, cz + Math.sin(a) * 0.22, -a); for (const [u, v] of [[-1, -1], [1, 1], [1, -1], [-1, 1]]) k.cyl('dark', 0.02, 0.45, cx + u * 0.17, 0.12, cz + v * 0.17, 0.02, 6); } }
-Kit.prototype.at2 = function (y) { const p = new THREE.Vector3().setFromMatrixPosition(this.base); this.base.setPosition(p.x, y, p.z); return this; }; // same spot, other height
+Kit.prototype.at2 = function (y) { const p = new THREE.Vector3().setFromMatrixPosition(this.base), k = new THREE.Vector3().setFromMatrixScale(this.base).y; this.base.setPosition(p.x, y * k, p.z); return this; }; // same spot, other height
 
-export const SPOTS = { villa: [-21, -5, 0], apartments: [-2.5, -8, 0], shop: [12, -5.5, 0], cafe: [25.5, -5.5, 0] };
-export function district(mats) {
-  const groups = {}; for (const [name, make] of Object.entries({ villa, apartments, shop, cafe })) { const k = new Kit(mats), [x, z, r] = SPOTS[name]; k.at(x, z, r); make(k); groups[name] = k.build(); groups[name].name = name; }
-  const k = new Kit(mats), W = 72, D = 40, slab = (m, w, d, h, y, r, z = 2) => { const s = new THREE.Shape(), a = w / 2, b = d / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); k.add(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 10 }).rotateX(-Math.PI / 2), m, 0, y - h, z); };
-  slab('grass', W, D, 0.7, 0, 7); slab('earth', W - 0.5, D - 0.5, 2.6, -0.7, 7); slab('earth', W - 9, D - 9, 2, -3.3, 9); slab('earth', W - 26, D - 19, 1.8, -5.3, 9);
-  k.box('road', W, 0.06, 6.4, 0, 0, 9.4); for (const z of [5.5, 13.3]) k.box('pave', W, 0.16, 1.4, 0, 0, z); for (let x = -34; x < 35; x += 4) k.box('white', 1.9, 0.02, 0.16, x, 0.06, 9.4); for (let i = 0; i < 7; i++) k.box('white', 3, 0.02, 0.45, 3.6, 0.06, 6.9 + i * 0.84);
-  for (const x of [-31.6, -11.2, 5.4, 18.7, 33.4]) { k.cyl('dark', 0.07, 5, x, 0, 5.4, 0.05, 8); k.box('dark', 0.1, 0.08, 1.6, x, 5, 6.1); k.box('bulb', 0.24, 0.09, 0.7, x, 4.92, 6.7); }
-  for (const [x, z, h, r] of [[-33, -8, 4.6, 1.9], [-31, -13, 5.4, 2.2], [-12, -13, 5, 2], [-10.6, -4, 4, 1.4], [5.2, -12, 5.2, 2], [18.8, -12, 5, 2], [32.6, -13, 4.6, 1.8]]) tree(k, x, z, h, r);
-  const f = new Kit(mats); // the near side of the park folds away when the camera comes close
-  for (const [x, z, h, r] of [[-24, 18, 4.2, 1.7], [-8, 17.6, 4.6, 1.8], [23, 18.4, 4.4, 1.7]]) tree(f, x, z, h, r);
-  for (const [x, z] of [[-16, 17], [1, 18.4], [14, 17]]) tree(f, x, z, 3.2, 1.35, { n: 700, fruit: 'lemon' }); for (const [x, z] of [[-30, 17], [31, 16.6], [8, 18.6]]) palm(f, x, z, 6.6, 0.8);
-  for (let i = 0; i < 16; i++) bush(f, -32 + i * 4.3 + rnd(), 15.4 + rnd() * 0.6, 0.45 + rnd() * 0.2, i % 3 ? null : 'pink');
-  for (const x of [-20, 18]) { f.box('wood', 2, 0.1, 0.55, x, 0.5, 16.4); f.box('wood', 2, 0.5, 0.08, x, 0.75, 16.7); for (const s of [-0.8, 0.8]) f.box('dark', 0.08, 0.5, 0.5, x + s, 0, 16.4); }
-  car(k, 'white', -9.4, 6.9); car(k, 'dark', 19, 6.9);
-  groups.ground = k.build(); groups.front = f.build(); const movers = ['yellow', 'blue'].map((m) => { const c = new Kit(mats); car(c, m); return c.build(); });
-  return { groups, movers };
+export function studio(k) { // a furnished room with two walls missing
+  k.box('wood', 10, 0.3, 9, 0, 0, 0); k.box('white', 10, 5, 0.3, 0, 0.3, -4.35); k.box('white', 0.3, 5, 9, -4.85, 0.3, 0); k.window(2, 1.9, -4.15, 3.4, 2.3, { bars: 1, frame: 'blue' }); k.window(-4.65, 1.9, 1.4, 2.6, 2.2, { ry: Math.PI / 2, frame: 'blue' });
+  k.box('wood', 3.4, 0.5, 4.4, -2.6, 0.45, -1.8); k.box('white', 3.2, 0.5, 4.2, -2.6, 0.95, -1.8); k.box('pink', 3.3, 0.32, 2.7, -2.6, 1.22, -1.05); k.box('wood', 3.6, 1.9, 0.2, -2.6, 0.3, -4.1); for (const x of [-3.4, -1.8]) k.box('yellow', 1.2, 0.35, 0.7, x, 1.45, -3.4, 0, -0.35);
+  k.box('wood', 3.2, 0.14, 1.4, 2.6, 1.7, -3.3); for (const x of [1.2, 4]) k.box('dark', 0.1, 1.4, 1.2, x, 0.3, -3.3); k.box('dark', 1.3, 0.85, 0.08, 2.5, 2, -3.6); k.box('blue', 0.9, 0.12, 0.9, 2.6, 1.1, -1.9); k.box('blue', 0.9, 1, 0.12, 2.6, 1.2, -1.5); k.cyl('dark', 0.06, 0.8, 2.6, 0.3, -1.9);
+  k.cyl('blue', 2.1, 0.05, 1.8, 0.31, 1.6, 2.1, 36); k.cyl('yellow', 1.5, 0.06, 1.8, 0.32, 1.6, 1.5, 36); k.cyl('white', 0.75, 0.08, 1.8, 1.1, 1.6); k.cyl('dark', 0.06, 0.8, 1.8, 0.3, 1.6); k.cyl('gold', 0.05, 3.4, -4, 0.3, 2.9); k.add(new THREE.ConeGeometry(0.75, 0.8, 20, 1, true), 'warm', -4, 3.9, 2.9); pot(k, 4.2, 2.8, 'terra', 0.5); pot(k, 4.2, -1.2, 'yellow', 0.4);
+}
+export function office(k) {
+  k.box('pave', 11, 0.3, 9.4, 0, 0, 0); k.box('white', 11, 5, 0.3, 0, 0.3, -4.55); k.box('white', 0.3, 5, 9.4, -5.35, 0.3, 0); for (const x of [-3, 0.6, 4]) k.window(x, 1.6, -4.35, 2.6, 2.8, { bars: 0, frame: 'dark' });
+  for (const [x, z, c] of [[-3, -2.4, 'yellow'], [1, -2.4, 'red'], [-3, 1.2, 'blue'], [1, 1.2, 'yellow']]) { k.box('wood', 2.9, 0.13, 1.4, x, 1.6, z); for (const d of [-1.3, 1.3]) k.box('dark', 0.1, 1.3, 1.2, x + d, 0.3, z); k.box('dark', 1.3, 0.8, 0.07, x, 2, z - 0.35); k.box('glass', 1.2, 0.68, 0.02, x, 2.06, z - 0.3); k.box('dark', 0.1, 0.3, 0.1, x, 1.72, z - 0.38); k.box(c, 0.9, 0.12, 0.9, x, 1.05, z + 1.4); k.box(c, 0.9, 1, 0.12, x, 1.2, z + 1.85); k.cyl('dark', 0.06, 0.8, x, 0.3, z + 1.4); }
+  for (const x of [-3, 1]) { k.cyl('dark', 0.02, 1.2, x, 4.1, -0.6); k.add(new THREE.ConeGeometry(0.6, 0.5, 20, 1, true), 'yellow', x, 4, -0.6); k.ball('bulb', 0.2, x, 3.8, -0.6); }
+  pot(k, 4.6, 3.4, 'blue', 0.55); pot(k, 4.6, -3.4, 'terra', 0.5); k.cyl('white', 0.8, 0.1, 4, 1.5, 0.6); k.cyl('dark', 0.07, 1.2, 4, 0.3, 0.6);
+}
+
+/* ---------- The seven doors ---------- */
+export const LEN = 34, HALF = 2.1, SPRING = 3.7;
+// Each world: its colour, a darker shade, sky top and bottom. A door wears the colour of the world behind it.
+export const WORLDS = [['villa', '#2f45f2', '#1c2cc0', '#4fb6ff', '#dff3ff'], ['apartments', '#ffc21f', '#f09a00', '#27b4ff', '#c9f1ff'], ['studio', '#ff4f92', '#dc2468', '#56c8ff', '#ffe3ef'], ['shop', '#ff6b35', '#d94812', '#38bdf0', '#fff0cf'], ['office', '#00ab92', '#007c6c', '#6d9dff', '#ffe0c2'], ['cafe', '#5a35dd', '#3b1fb0', '#1c1263', '#ff6aa6']];
+const arch = (w, h, x = 0, y = 0) => { const p = new THREE.Shape(); p.moveTo(x - w, y); p.lineTo(x + w, y); p.lineTo(x + w, y + h); p.absarc(x, y + h, w, 0, Math.PI, false); p.lineTo(x - w, y); return p; };
+const thick = (s, d, n = 24) => new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: n });
+const lime = (c) => { const m = new THREE.MeshStandardMaterial({ map: paint(256, 256, speckle(c, 5000, 0.045)), roughness: 0.92 }); m.userData.scale = 4; return m; };
+// Zellige: eight-pointed stars on a two-colour ground.
+const zellige = (a, b, c, scale = 2) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.45, map: paint(256, 256, (g, w) => { g.fillStyle = a; g.fillRect(0, 0, w, w); g.translate(w / 2, w / 2); const sq = (r, f) => { g.fillStyle = f; for (const t of [0, Math.PI / 4]) { g.save(); g.rotate(t); g.fillRect(-r, -r, r * 2, r * 2); g.restore(); } }; sq(74, b); sq(50, c); sq(26, a); g.fillStyle = b; for (const x of [-1, 1]) for (const y of [-1, 1]) { g.save(); g.translate(x * 128, y * 128); g.rotate(Math.PI / 4); g.fillRect(-30, -30, 60, 60); g.restore(); } g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.strokeRect(-126, -126, 252, 252); }) }); m.userData.scale = scale; return m; };
+
+export function door(M, color, dark) { // two studded leaves hinged at the jambs; origin at the threshold
+  const g = new THREE.Group(), paintM = new THREE.MeshStandardMaterial({ color, roughness: 0.42 }), deep = new THREE.MeshStandardMaterial({ color: dark, roughness: 0.5 });
+  g.userData.leaves = [1, -1].map((d) => {
+    const s = new THREE.Shape(), W = HALF - 0.02; s.moveTo(0, 0); s.lineTo(d * W, 0); s.lineTo(d * W, SPRING + W); s.absarc(d * W, SPRING, W, Math.PI / 2, d > 0 ? Math.PI : 0, d < 0); s.lineTo(0, 0);
+    const k = new Kit(M), X = (x) => d * x; k.add(thick(s, 0.2, 16), paintM, 0, 0.03, -0.1);
+    k.box(deep, 1.5, 0.1, 0.06, X(1.05), 0.55, 0.12); k.box(deep, 1.5, 0.1, 0.06, X(1.05), 3.55, 0.12); k.box(deep, 0.1, 5.4, 0.1, X(W - 0.06), 0.1, 0.12);
+    const nail = (x, y, r = 0.05) => k.ball('nail', r, X(x), y, 0.11, 8), ring = (cx, cy, r, n, a0 = 0, a1 = Math.PI * 2) => { for (let i = 0; i < n; i++) { const a = a0 + ((a1 - a0) * i) / n; nail(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } };
+    for (let y = 0.3; y < SPRING; y += 0.24) { nail(0.2, y); nail(1.82, y); } for (let a = 0.12; a < 1.5; a += 0.13) nail(W - Math.cos(a) * 1.85, SPRING + Math.sin(a) * 1.85);
+    ring(1.02, 2.35, 0.62, 22); ring(1.02, 2.35, 0.4, 14); ring(1.02, 2.35, 0.18, 7); nail(1.02, 2.35, 0.08); ring(1.02, 1.05, 0.34, 12); nail(1.02, 1.05, 0.08); ring(1.2, 4.25, 0.36, 13); nail(1.2, 4.25, 0.08); for (const x of [0.5, 0.75, 1, 1.25, 1.5]) nail(x, 1.55, 0.045);
+    k.add(new THREE.TorusGeometry(0.17, 0.045, 10, 24), 'gold', X(1.62), 2.1, 0.2); k.ball('gold', 0.085, X(1.62), 2.3, 0.16, 12);
+    const leaf = k.build(); leaf.position.x = -d * HALF; g.add(leaf); return leaf;
+  });
+  return g;
+}
+function wall(k, m, frame, tile, z, w, h, plaque) { // a wall with an arched opening, its frame and its number
+  const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath(); s.holes.push(arch(HALF, SPRING)); k.add(thick(s, 0.9), m, 0, 0, z - 0.9);
+  const f = arch(HALF + 0.55, SPRING); f.holes.push(arch(HALF, SPRING)); k.add(thick(f, 0.28), frame, 0, 0, z - 0.02); const b = arch(HALF + 1.15, SPRING); b.holes.push(arch(HALF + 0.55, SPRING)); k.add(thick(b, 0.12), tile, 0, 0, z - 0.01); k.box(frame, 6.6, 0.16, 1.5, 0, 0, z + 0.4);
+  k.board(sign(plaque, { w: 256, h: 256, bg: '#ffffff', fg: '#2436e8' }), 1, 1, 0, SPRING + HALF + 1.95, z + 0.06); k.box('blue', 1.16, 1.16, 0.05, 0, SPRING + HALF + 1.37, z + 0.01);
+}
+const vine = (k, x, y, z, n, r = 0.8) => { for (let i = 0; i < n; i++) { const t = i / n, px = x + Math.sin(i * 1.9) * r * 0.9 + t * 1.2, py = y - t * r * 5.2, q = r * (1 - t * 0.55); k.add(crown(q, 150, 0.27, 0.17), 'leaves', px, py, z); for (let j = 0; j < 90; j++) { const a = rnd() * 6.28, e = rnd() * 3.14 - 1.57; k.add(new THREE.PlaneGeometry(0.24, 0.24), 'pink', px + Math.cos(a) * Math.cos(e) * q * 1.1, py + Math.sin(e) * q, z + Math.abs(Math.sin(a) * Math.cos(e)) * q * 1.15, rnd() * 3, rnd() * 3); } } };
+export function cat(M) { // sits by the door and watches the visitor
+  const g = new THREE.Group(), b = new Kit(M), h = new Kit(M), t = new Kit(M);
+  b.add(new THREE.SphereGeometry(0.42, 20, 16).scale(0.85, 1.25, 0.95), 'nail', 0, 0.5, 0); b.add(new THREE.SphereGeometry(0.3, 16, 12).scale(0.8, 1.2, 0.8), 'nail', 0, 0.85, 0.12); for (const x of [-0.14, 0.14]) { b.cyl('nail', 0.075, 0.6, x, 0, 0.32); b.ball('white', 0.095, x, 0.06, 0.38, 10); }
+  h.add(new THREE.SphereGeometry(0.31, 20, 16).scale(1.08, 0.92, 0.95), 'nail'); for (const x of [-0.18, 0.18]) { h.add(new THREE.ConeGeometry(0.12, 0.24, 4), 'nail', x, 0.3, 0, 0, 0, -x * 1.2); h.add(new THREE.SphereGeometry(0.072, 12, 10).scale(1, 1.1, 0.5), 'eye', x * 0.68, 0.04, 0.27); h.add(new THREE.SphereGeometry(0.035, 8, 8).scale(0.6, 1.4, 0.5), 'nail', x * 0.68, 0.04, 0.305); } h.ball('pink', 0.028, 0, -0.06, 0.3, 8);
+  t.add(new THREE.TorusGeometry(0.42, 0.065, 8, 20, 2.6), 'nail', 0.42, 0, 0);
+  const [B, H, Tl] = [b.build(), h.build(), t.build()]; H.position.set(0, 1.32, 0.16); Tl.position.set(0.05, 0.1, -0.25); g.add(B, H, Tl); g.userData = { head: H, tail: Tl }; return g;
+}
+const HOMES = { villa: [villa, 0.36], apartments: [apartments, 0.27], studio: [studio, 0.5], shop: [shop, 0.44], office: [office, 0.47], cafe: [cafe, 0.4] };
+function home(M, name) { // the property on its own flying piece of land
+  const k = new Kit(M), [make, s] = HOMES[name], room = name === 'studio' || name === 'office', R = room ? 3.6 : 3.95; k.at(0, room ? 0 : -0.3, 0, 0, s); make(k); if (name === 'apartments') { car(k, 'yellow', -2.6, 6.9); } k.at(0, 0);
+  k.cyl('grass', R, 0.35, 0, -0.35, 0, R * 1.02, 40); k.add(new THREE.CylinderGeometry(R * 0.98, R * 0.62, 1, 14), 'earth', 0, -0.85, 0); k.add(new THREE.CylinderGeometry(R * 0.62, R * 0.12, 1.5, 11), 'earth', 0, -2.1, 0);
+  if (room) for (const a of [0.7, 2.2, 5.4]) bush(k, Math.cos(a) * 3.1, Math.sin(a) * 3.1, 0.4, 'pink');
+  for (let c = 0; c < 3; c++) for (let j = 0; j < 4; j++) k.ball('cloud', 0.5 + ((j * 7 + c) % 3) * 0.16, Math.cos(c * 2.3 + 0.6) * (R + 0.2) + (j - 1.5) * 0.62, -1.5 - c * 0.35 + (j % 2) * 0.2, Math.sin(c * 2.3 + 0.6) * (R - 0.6), 14);
+  return k.build();
+}
+export function build(M) {
+  Object.assign(M, { nail: new THREE.MeshStandardMaterial({ color: '#14124a', roughness: 0.4, metalness: 0.25 }), eye: new THREE.MeshStandardMaterial({ color: '#ffd23e', emissive: '#ffb800', emissiveIntensity: 0.7 }), cloud: new THREE.MeshStandardMaterial({ color: '#fff', roughness: 1, emissive: '#fff', emissiveIntensity: 0.12 }), glow: new THREE.MeshBasicMaterial({ color: '#fff1b0', toneMapped: false }) });
+  const root = new THREE.Group(), doors = [], homes = [], rooms = [], front = new Kit(M), white = lime('#fbfbff'), blueTile = zellige('#ffffff', '#2f45f2', '#ffc933', 1.2);
+  // 0. The street: a limewashed front with the blue door
+  const ochre = lime('#f3cf8e'); wall(front, white, ochre, blueTile, 0, 70, 9.6, '1'); front.box(zellige('#e9ecff', '#cdd5ff', '#ffffff', 2.4), 70, 0.1, 40, 0, -0.1, 19.9); front.box('white', 70, 0.35, 1.3, 0, 9.6, -0.45);
+  for (const x of [7]) { front.box('blue', 2.7, 3.3, 0.5, x, 2.7, 0.2); front.box('nail', 2.2, 2.7, 0.1, x, 3, 0.44); for (let i = 0; i < 9; i++) { front.box('blue', 0.07, 2.7, 0.08, x - 1.04 + i * 0.26, 3, 0.5); front.box('blue', 2.2, 0.07, 0.08, x, 3.05 + i * 0.32, 0.52); } front.box('blue', 3, 0.16, 0.9, x, 2.6, 0.4); }
+  vine(front, 3.5, 9.7, 0.4, 12, 1); vine(front, -4.9, 9.9, 0.35, 5, 0.75); for (const [x, z, m, r] of [[-3.7, 1.1, 'terra', 0.5], [3.6, 1, 'blue', 0.45], [4.7, 1.3, 'terra', 0.6], [9, 1.2, 'yellow', 0.5]]) pot(front, x, z, m, r); tree(front, 11.5, 3, 4.2, 1.5, { n: 700, fruit: 'lemon' });
+  const street = front.build(); root.add(street); rooms.push(street);
+  WORLDS.forEach(([name, c, d], i) => {
+    const k = new Kit(M), z0 = -LEN * i, z1 = z0 - LEN, m = lime(c), dk = lime(d), next = WORLDS[i + 1]?.[1] || '#ffc933', H = [10.4, 12, 9.6, 11, 10, 11.4][i];
+    k.box(zellige(d, c, '#ffffff', 2.6), 24, 0.1, LEN, 0, -0.1, z0 - LEN / 2); wall(k, m, 'white', zellige('#ffffff', next, d, 1.2), z1, 24, H, String(i + 2));
+    for (const s of [-1, 1]) { // stacked blocks, stairs that lead to the roofs, blind arches
+      for (let j = 0; j < 5; j++) { const h = 5 + ((i * 3 + j * 5 + (s > 0 ? 2 : 0)) % 7) * 1.05, x = s * (10.6 - ((i + j) % 2) * 1.5), z = z0 - 4.4 - j * 6.6; k.box(m, 5, h, 6.6, x + s * 1.2, 0, z); const a = arch(1.15, 2.1); k.add(thick(a, 0.08, 14), dk, x - s * 1.36, 0.9 + (j % 2) * 1.1, z - s * 0, 0, -s * Math.PI / 2); if (h > 8) k.add(thick(arch(0.5, 0.7), 0.08, 12), 'white', x - s * 1.36, h - 2.4, z, 0, -s * Math.PI / 2); }
+      for (let q = 0; q < 10; q++) k.box(q % 2 ? m : dk, 2.4, 0.42 * (q + 1), 0.8, s * 7.4, 0, z0 - (s > 0 ? 9 : 17) - q * 0.8);
+      pot(k, s * 4.4, z1 + 1.4, 'white', 0.55); if ((i + (s > 0)) % 2 && i < 5) palm(k, s * 6.2, z1 + 5, 6.4, 0.7); else tree(k, s * 6.3, z1 + 5, 3.8, 1.4, { n: 600, fruit: i % 2 ? 'lemon' : 'pink' });
+    }
+    if (i % 2 === 0) vine(k, 4.2, H, z1 + 0.4, 8, 0.8); if (name === 'cafe') for (let r = 0; r < 4; r++) for (let q = 0; q <= 20; q++) k.ball('bulb', 0.11, -9 + q * 0.9, 8.6 - Math.sin((q / 20) * Math.PI) * 1.8, z0 - 6 - r * 7, 8);
+    const g = k.build(); root.add(g); rooms.push(g); const h = home(M, name); h.position.set(0, 3, z0 - 20); root.add(h); homes.push(h);
+  });
+  for (let i = 0; i < 7; i++) { const [c, d] = WORLDS[i] ? [WORLDS[i][1], WORLDS[i][2]] : ['#ffc933', '#f09a00'], x = door(M, c, d); x.position.z = -LEN * i - 0.35; root.add(x); doors.push(x); }
+  const light = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), M.glow); light.position.set(0, 5, -LEN * 6 - 1.6); root.add(light);
+  const cats = [[-2.95, 1.15, 0], [3.1, -LEN * 6 + 1.3, 0]].map(([x, z]) => { const c = cat(M); c.position.set(x, 0.16, z); c.scale.setScalar(1.15); root.add(c); return c; });
+  return { root, doors, homes, rooms, light, cats };
 }
