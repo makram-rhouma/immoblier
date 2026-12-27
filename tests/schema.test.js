@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
-const ADMIN = '00000000-0000-0000-0000-000000000001', OTHER = '00000000-0000-0000-0000-000000000002';
+const ADMIN = '00000000-0000-0000-0000-000000000001', OTHER = '00000000-0000-0000-0000-000000000002', OWNER = '00000000-0000-0000-0000-000000000003', OWNER2 = '00000000-0000-0000-0000-000000000004';
 const db = new PGlite(); // real Postgres in memory, with the few Supabase pieces the schema relies on
 await db.exec(`create role anon; create role authenticated;
   create schema auth; create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
@@ -12,9 +12,9 @@ await db.exec(`create role anon; create role authenticated;
   create table storage.objects (id int, bucket_id text, name text); alter table storage.objects enable row level security;
   grant usage on schema auth, storage to anon, authenticated; grant all on storage.objects to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;
-  insert into auth.users values ('${ADMIN}', 'admin@immobilier.tn', now()), ('${OTHER}', 'pirate@example.com', now());`);
+  insert into auth.users values ('${ADMIN}', 'admin@immobilier.tn', now()), ('${OTHER}', 'pirate@example.com', now()), ('${OWNER}', 'owner@example.com', now()), ('${OWNER2}', 'two@example.com', now());`);
 const sql = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
-await db.exec(sql); await db.exec(sql); // twice: re-running must be harmless
+await db.exec(sql); assert.equal((await db.query('select id from listings where sample')).rows.length, 9); await db.exec('delete from listings'); await db.exec(sql); assert.equal((await db.query('select id from listings')).rows.length, 0, 'deleted examples stay deleted'); // twice: re-running must be harmless
 const as = (role, uid, q, args) => db.transaction(async (t) => { await t.exec(`set local role ${role}; set local test.uid = '${uid}'`); return (await t.query(q, args)).rows; });
 const anon = (q, a) => as('anon', '', q, a), admin = (q, a) => as('authenticated', ADMIN, q, a), pirate = (q, a) => as('authenticated', OTHER, q, a);
 const send = (o = {}) => { const m = { kind: 'question', id: null, name: 'Client', phone: '20 000 000', body: 'Bonjour', day: null, ...o }; return anon('select send_message($1,$2,$3,$4,$5,$6,$7)', [m.kind, m.id, m.name, m.phone, m.body, m.day, '10:00']); };
@@ -63,19 +63,36 @@ test('one phone cannot flood the inbox', async () => {
   await assert.rejects(send({ phone: '29999999' }), /too_many/);
 });
 
-const offer = (o = {}) => anon('select submit_listing($1) as token', [JSON.stringify({ name: 'Proprio', phone: '+216 55 000 111', mode: 'rent', type: 'apartment', gov: 'tunis', price: 900, rooms: 2, features: ['ac'], ...o })]).then((r) => r[0].token);
-test('an owner sends a listing: private, with its own photos, followed by its token', async () => {
-  const k = await offer(), drop = (name) => anon(`insert into storage.objects values (9,'drops',$1)`, [name]);
-  await drop(`${k}/0.webp`); await drop(`${k}/9.jpg`);
+const by = (uid) => (q, a) => as('authenticated', uid, q, a), owner = by(OWNER), two = by(OWNER2);
+const offer = (o = {}, who = owner) => who('select submit_listing($1) as token', [JSON.stringify({ name: 'Proprio', phone: '+216 55 000 111', mode: 'rent', type: 'apartment', gov: 'tunis', price: 900, rooms: 2, features: ['ac'], ...o })]).then((r) => r[0].token);
+let mine;
+test('an owner with an account sends a listing: private, with its own photos', async () => {
+  await assert.rejects(offer({}, anon), /permission denied/); await assert.rejects(as('authenticated', '', `select submit_listing('{}')`), /no_account/);
+  const k = await offer(), drop = (name, who = owner) => who(`insert into storage.objects values (9,'drops',$1)`, [name]);
+  await drop(`${k}/0.webp`); await drop(`${k}/9.jpg`); await assert.rejects(drop(`${k}/1.webp`, pirate), /row-level security/); await assert.rejects(drop(`${k}/1.webp`, anon), /row-level security/);
   for (const bad of [`${k}/10.webp`, `${k}/../x.webp`, `${k}/0.html`, `${ADMIN}/0.webp`, 'x.webp']) await assert.rejects(drop(bad), /row-level security/, bad);
-  assert.equal((await anon('select * from storage.objects')).length, 0, 'visitors cannot read the photos back'); assert.equal((await pirate('select * from submissions')).length, 0);
-  await assert.rejects(anon('select * from submissions'), /permission denied/); assert.equal((await anon('select id from listings')).length, 1, 'nothing goes online by itself');
-  const [s] = await admin('select * from submissions'); assert.equal(s.phone, '55000111'); assert.equal((await anon('select * from submission_status($1)', [k]))[0].status, 'new');
-  await admin(`update submissions set status = 'accepted', listing_id = $1 where id = $2`, [id, s.id]); assert.deepEqual((await anon('select * from submission_status($1)', [k]))[0], { status: 'accepted', listing_id: id, reason: '' });
-  await assert.rejects(drop(`${k}/1.webp`), /row-level security/, 'closed once answered');
+  assert.equal((await owner('select * from storage.objects')).length, 0); assert.equal((await owner('select * from submissions')).length, 0); assert.equal((await pirate('select * from my_listings()')).length, 0);
+  assert.equal((await anon('select id from listings')).length, 1, 'nothing goes online by itself');
+  const [s] = await admin('select * from submissions'); assert.equal(s.phone, '55000111'); assert.equal((await owner('select * from my_listings()'))[0].state, 'new');
+  [{ id: mine }] = await admin(`insert into listings (type, gov, price, photos) values ('apartment','tunis',950,'{a,b}') returning id`); await assert.rejects(owner('select owner_status($1,$2)', [mine, 'closed']), /forbidden/, 'not before it is accepted');
+  await admin(`update submissions set status = 'accepted', listing_id = $1 where id = $2`, [mine, s.id]); await assert.rejects(drop(`${k}/1.webp`), /row-level security/, 'closed once answered');
+  const [m] = await owner('select * from my_listings()'); assert.equal(+m.listing_id, +mine); assert.equal(+m.price, 950); assert.equal(m.photo, 'a');
+});
+test('an owner changes the state and dates of their own listing only, and the agency is told', async () => {
+  await owner('select owner_status($1,$2)', [mine, 'closed']); assert.equal((await admin('select status from listings where id = $1', [mine]))[0].status, 'closed');
+  assert.match((await admin(`select body from messages where listing_id = $1 and kind = 'owner'`, [mine]))[0].body, /loué ou vendu/); await owner('select owner_status($1,$2)', [mine, 'closed']); assert.equal((await admin(`select 1 from messages where listing_id = $1`, [mine])).length, 1, 'no message without a change');
+  const [{ b }] = await owner('select owner_busy($1,$2,$3) as b', [mine, day(2), day(4)]); await assert.rejects(owner('select owner_busy($1,$2,$3)', [mine, day(4), day(2)]), /bad_data/); await assert.rejects(owner('select owner_status($1,$2)', [mine, 'x']), /bad_data/);
+  for (const [q, a] of [['select owner_status($1,$2)', [mine, 'available']], ['select owner_busy($1,$2,$3)', [mine, day(1), day(1)]], ['select owner_free($1)', [b]]]) { await assert.rejects(pirate(q, a), /forbidden/); await assert.rejects(anon(q, a), /permission denied/); }
+  await assert.rejects(owner('select owner_status($1,$2)', [id, 'available']), /forbidden/); assert.equal((await owner('update listings set price = 1 returning id')).length, 0); await owner('select owner_free($1)', [b]); assert.equal((await admin('select * from busy where listing_id = $1', [mine])).length, 0);
+});
+test('accounts, rentals and views are private', async () => {
+  assert.deepEqual((await owner('select email from profiles')).map((r) => r.email), ['owner@example.com']); assert.equal((await pirate('select * from profiles')).length, 0); assert.equal((await admin('select * from profiles')).length, 1);
+  await admin(`insert into deals (listing_id, name, starts) values ($1,'Locataire',$2)`, [mine, day(0)]); for (const t of ['deals', 'views']) { assert.equal((await owner(`select * from ${t}`)).length, 0); await assert.rejects(anon(`select * from ${t}`), /permission denied/); }
+  await assert.rejects(owner(`insert into deals (listing_id, starts) values ($1,$2)`, [mine, day(0)]), /row-level security/); await assert.rejects(owner(`update profiles set phone = '1' returning *`).then((r) => { if (!r.length) throw new Error('nothing changed'); }), /nothing changed/);
+  await anon('select seen($1)', [mine]); await anon('select seen($1)', [mine]); await anon('select seen($1)', [hidden]); const [{ v }] = await admin('select view_stats() as v'); assert.equal(v.days.length, 14); assert.equal(v.days.at(-1).n, 2); assert.deepEqual(v.top.map((x) => +x.n), [2]); assert.equal((await owner('select view_stats() as v'))[0].v, null); assert.equal(+(await owner('select * from my_listings()'))[0].seen, 2);
 });
 test('bad or repeated offers are refused', async () => {
-  for (const [o, e] of [[{ name: '' }, 'bad_name'], [{ phone: '1' }, 'bad_phone'], [{ type: 'castle' }, 'bad_data'], [{ mode: null }, 'bad_data'], [{ price: -5 }, 'bad_data'], [{ rooms: 'abc' }, 'bad_data'], [{ gov: null }, 'bad_data']]) await assert.rejects(offer({ phone: '55000222', ...o }), new RegExp(e), JSON.stringify(o));
-  for (let i = 0; i < 5; i++) await offer({ phone: '55000333' }); await assert.rejects(offer({ phone: '55000333' }), /too_many/);
-  const k = await offer({ phone: '55000444' }); await db.exec(`update submissions set created_at = now() - interval '2 hours'`); await assert.rejects(anon(`insert into storage.objects values (9,'drops',$1)`, [`${k}/0.webp`]), /row-level security/);
+  for (const [o, e] of [[{ name: '' }, 'bad_name'], [{ phone: '1' }, 'bad_phone'], [{ type: 'castle' }, 'bad_data'], [{ mode: null }, 'bad_data'], [{ price: -5 }, 'bad_data'], [{ rooms: 'abc' }, 'bad_data'], [{ gov: null }, 'bad_data']]) await assert.rejects(offer({ phone: '55000222', ...o }, two), new RegExp(e), JSON.stringify(o));
+  let k; for (let i = 0; i < 5; i++) k = await offer({ phone: '55000333' }, two); await assert.rejects(offer({ phone: '55000334' }, two), /too_many/);
+  await db.exec(`update submissions set created_at = now() - interval '2 hours'`); await assert.rejects(two(`insert into storage.objects values (9,'drops',$1)`, [`${k}/0.webp`]), /row-level security/);
 });

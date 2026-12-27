@@ -2,7 +2,7 @@
 import { SUPA, KEY, price, title } from '../../src/api.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export default async (request, context) => {
-  const res = await context.next(), id = new URL(request.url).pathname.match(/^\/bien\/AD-(\d{1,12})$/)?.[1];
+  const res = await context.next(), id = new URL(request.url).pathname.match(/^\/bien\/(?:AD|EX)-(\d{1,12})$/)?.[1];
   if (!id || !res.headers.get('content-type')?.includes('text/html')) return res;
   let l; try { [l] = await (await fetch(`${SUPA}/rest/v1/listings?id=eq.${id}&published=is.true&select=*`, { headers: { apikey: KEY }, signal: AbortSignal.timeout(2500) })).json(); } catch { /* the plain page still works */ }
   if (!l) return res;

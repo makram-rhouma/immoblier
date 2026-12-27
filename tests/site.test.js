@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { filter, monthDays, isBusy, phoneFmt, intl, num, price, title, https } from '../src/api.js';
+import { filter, monthDays, isBusy, phoneFmt, intl, num, price, title, https, pager } from '../src/api.js';
 import { SAMPLES } from '../src/samples.js';
-import { TYPES, FEATURES, GOVS, t, setLang } from '../src/i18n.js';
+import { TYPES, FEATURES, GOVS, t, setLang, setTexts, base } from '../src/i18n.js';
 import og from '../netlify/edge-functions/og.js';
 const ids = (f) => filter(SAMPLES, f).map((l) => l.id);
 
@@ -32,4 +32,8 @@ test('shared links carry the listing, escaped', async () => {
   globalThis.fetch = async () => Response.json([{ id: 1001, mode: 'rent', type: 'villa', title: '"><script>x</script> $& Villa', price: 900, gov: 'tunis', area: '', description: 'Belle', photos: ['https://x.co/a.webp'] }]);
   const html = await (await og(new Request('https://a.tn/bien/AD-1001'), ctx)).text(); assert.match(html, /og:title" content="&#34;&#62;&#60;script/); assert.ok(!html.includes('<script>x')); assert.ok(html.includes('$&#38; Villa')); assert.match(html, /og:image" content="https:\/\/x\.co\/a\.webp"/);
   globalThis.fetch = async () => { throw new Error('down'); }; assert.equal(await (await og(new Request('https://a.tn/bien/AD-1001'), ctx)).text(), page); globalThis.fetch = real;
+});
+test('pages and agency texts', () => {
+  const nums = (h) => [...h.matchAll(/>(\d+|…)</g)].map((m) => m[1]).join(' '); assert.equal(pager(8, 0, 8), ''); assert.equal(nums(pager(9, 0, 8)), '1 2'); assert.equal(nums(pager(100, 5, 8)), '1 … 5 6 7 … 13'); assert.match(pager(9, 1, 8), /data-p="2" disabled/);
+  setTexts({ 't.fr.h1': '<b>Salut</b>', 't.fr.hero': '', phone1: '1' }); setLang('fr'); assert.equal(t('h1'), 'bSalut/b'); assert.equal(t('hero'), base('hero', 'fr')); setLang('en'); assert.notEqual(t('h1'), 'bSalut/b'); setTexts({}); setLang('fr');
 });

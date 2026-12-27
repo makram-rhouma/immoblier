@@ -13,4 +13,8 @@ Les biens d'exemple (images 3D) disparaissent dès qu'un vrai bien est publié.
 
 ## Annonces des propriétaires
 
-`/#deposer` ouvre le formulaire (sans compte). Les annonces et leurs photos restent privées (table `submissions`, bucket `drops`) jusqu’à « Valider et publier » dans l’onglet À valider de `/admin`.
+`/#deposer` ouvre le formulaire, dont la dernière étape crée le compte. `/#compte` montre au propriétaire ses annonces, leurs vues, et lui laisse changer la disponibilité et les dates. Les annonces et leurs photos restent privées (table `submissions`, bucket `drops`) jusqu’à « Valider et publier » dans `/admin`.
+
+Dans Supabase, Authentication : laisser les inscriptions ouvertes, et couper « Confirm email » ou brancher un SMTP, sinon les nouveaux comptes attendent un e-mail limité à quelques envois par heure. Mettre l’adresse du site dans URL Configuration pour le lien « mot de passe oublié ».
+
+`/admin?demo` montre l’administration avec des données d’exemple.

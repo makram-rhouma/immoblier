@@ -1,7 +1,6 @@
-import { SAMPLES } from './samples.js';
 import { t, tType, tGov } from './i18n.js';
 export const SUPA = 'https://jhjuivmaiisixhsjusjf.supabase.co', KEY = 'sb_publishable_VciNnyavBnz8FaMKds_6bA_7BVWDYNG'; // public by design, row security protects the data
-export const DEFAULTS = { phone1: '23112718', phone2: '24816103', whatsapp: '23112718', email: '', facebook: '', address: 'Tunis, Ben Arous, Manouba' };
+export const DEFAULTS = { phone1: '23112718', phone2: '24816103', whatsapp: '23112718', email: '', facebook: '', instagram: '', tiktok: '', youtube: '', perpage: '8', address: 'Tunis, Ben Arous, Manouba' };
 
 async function call(path, init = {}) {
   let r; try { r = await fetch(`${SUPA}/rest/v1/${path}`, { ...init, headers: { apikey: KEY, 'content-type': 'application/json' }, signal: AbortSignal.timeout(10000) }); } catch { throw new Error('offline'); }
@@ -9,19 +8,14 @@ async function call(path, init = {}) {
 }
 export const sendMessage = (m) => call('rpc/send_message', { method: 'POST', body: JSON.stringify({ p_kind: m.kind, p_listing: m.listing ?? null, p_name: m.name, p_phone: m.phone, p_body: m.body || '', p_day: m.day || null, p_slot: m.slot || '' }) });
 const rpc = (f, body) => call('rpc/' + f, { method: 'POST', body: JSON.stringify(body) });
-export const submitListing = (p) => rpc('submit_listing', { p }), submissionStatus = (p_token) => rpc('submission_status', { p_token }).then((r) => r[0]);
-export async function dropPhoto(token, i, blob) {
-  let r; try { r = await fetch(`${SUPA}/storage/v1/object/drops/${token}/${i}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`, { method: 'POST', body: blob, headers: { apikey: KEY, authorization: `Bearer ${KEY}`, 'content-type': blob.type }, signal: AbortSignal.timeout(60000) }); } catch { throw new Error('offline'); }
-  if (!r.ok && !/Duplicate|already exists/.test(await r.text())) throw new Error('offline'); // a retry after a lost answer finds its own photo
-}
+export const seen = (id) => rpc('seen', { p_listing: id }).catch(() => {});
 export async function load() {
   try {
     // shortcut: loads up to 1000 listings at once, filter on the server if the agency ever has more.
     const [settings, listings, busy] = await Promise.all([call('settings?select=*'), call('listings?select=*&published=is.true&order=created_at.desc&limit=1000'), call(`busy?select=listing_id,starts,ends&ends=gte.${isoDay()}&limit=5000`)]);
-    const d = { settings: { ...DEFAULTS, ...Object.fromEntries(settings.map((s) => [s.key, s.value])) }, listings: listings.length ? listings : SAMPLES, busy };
+    const d = { settings: { ...DEFAULTS, ...Object.fromEntries(settings.map((s) => [s.key, s.value])) }, listings, busy };
     try { localStorage.adData = JSON.stringify(d); } catch { /* full or private */ } return d;
   } catch (e) {
-    if (['PGRST205', '42P01'].includes(e.code)) return { settings: DEFAULTS, listings: SAMPLES, busy: [] }; // schema.sql not run yet
     try { if (localStorage.adData) return JSON.parse(localStorage.adData); } catch { /* ignore */ }
     return { settings: DEFAULTS, listings: [], busy: [], failed: true };
   }
@@ -32,6 +26,13 @@ export const isoDay = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZo
 export const num = (n) => { const [i, d] = String(+Number(n).toFixed(3)).split('.'); return i.replace(/\B(?=(\d{3})+$)/g, '\u00a0') + (d ? ',' + d.padEnd(3, '0') : ''); };
 export const price = (l) => (l.price == null ? t('ask') : `${num(l.price)} ${t('dt')}${l.mode === 'rent' ? ' ' + t('month') : l.mode === 'night' ? ' ' + t('pernight') : ''}`);
 export const title = (l) => l.title || `${tType(l.type)}${l.rooms && ['villa', 'floor', 'apartment'].includes(l.type) ? ' S+' + l.rooms : ''} ${t('place')} ${l.area || tGov(l.gov)}`;
+export const shown = (s, k) => s['show.' + k] !== '0'; // the agency can hide parts of the site
+export const SOCIAL = { facebook: ['fb', 'Facebook'], instagram: ['ig', 'Instagram'], tiktok: ['tt', 'TikTok'], youtube: ['yt', 'YouTube'] };
+// Page buttons: 1 … 4 5 6 … 12
+export function pager(total, page, size, label = ['‹', '›']) {
+  const n = Math.ceil(total / size); if (n < 2) return ''; const L = [...new Set([0, page - 1, page, page + 1, n - 1])].filter((x) => x >= 0 && x < n);
+  return `<nav class="pager"><button type="button" data-act="page" data-p="${page - 1}" ${page ? '' : 'disabled'} aria-label="${label[0]}">‹</button>${L.map((x, i) => `${i && x - L[i - 1] > 1 ? '<i>…</i>' : ''}<button type="button" data-act="page" data-p="${x}" ${x === page ? 'aria-current="page"' : ''}>${x + 1}</button>`).join('')}<button type="button" data-act="page" data-p="${page + 1}" ${page < n - 1 ? '' : 'disabled'} aria-label="${label[1]}">›</button></nav>`;
+}
 export const refOf = (l) => (l.sample ? 'EX-' : 'AD-') + l.id;
 export const phoneFmt = (p) => { const d = String(p).replace(/\D/g, '').replace(/^(00)?216(?=\d{8}$)/, ''); return d.length === 8 ? `${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5)}` : String(p); };
 export const intl = (p) => { const d = String(p).replace(/\D/g, '').replace(/^00/, ''); return d.length === 8 ? '216' + d : d; };

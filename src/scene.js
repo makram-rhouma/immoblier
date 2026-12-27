@@ -31,7 +31,7 @@ export async function startScene(canvas, stage, { onPick, onStep, calm }) {
   const sky = canvas.parentElement, c1 = new THREE.Color(), c2 = new THREE.Color(), tg = new THREE.Vector3();
   function frame(now) {
     const d = clamp((now - last) / 1000 || 0, 0, 0.05); last = now; if (!calm) { time += d; born += d; }
-    const box = stage.getBoundingClientRect(), goal = clamp(-box.top / Math.max(1, box.height - innerHeight), 0, 1) * 7; s += (goal - s) * (calm ? 1 : 1 - Math.exp(-d * 6));
+    const box = stage.getBoundingClientRect(), goal = clamp(-box.top / Math.max(1, box.height - innerHeight), 0, 1) * (stage.classList.contains('solo') ? 0 : 7); s += (goal - s) * (calm ? 1 : 1 - Math.exp(-d * 6));
     const i = Math.min(6, s | 0), k = ease(clamp((s - i - 0.1) / 0.8, 0, 1)), u = i + k, travel = Math.sin(k * Math.PI);
     if (Math.round(s) !== step) { step = Math.round(s); document.dispatchEvent(new CustomEvent('adel:step', { detail: step })); }
     sky.style.background = `linear-gradient(#${c1.lerpColors(SKY[i][0], SKY[i + 1][0], k).getHexString()}, #${c2.lerpColors(SKY[i][1], SKY[i + 1][1], k).getHexString()} 62%)`;
