@@ -132,6 +132,6 @@ create policy adel_drops on storage.objects for insert to anon, authenticated wi
 -- Contact details (editable in the admin) and the admin account -----------------
 insert into public.settings (key, value) values ('phone1','23112718'), ('phone2','24816103'), ('whatsapp','23112718'), ('email',''), ('facebook',''), ('address','Tunis, Ben Arous, Manouba')
   on conflict (key) do nothing;
-insert into public.admins (user_id) select id from auth.users where email = 'admin@immoblier.tn' and email_confirmed_at is not null on conflict do nothing;
+insert into public.admins (user_id) select id from auth.users where email = 'admin@immobilier.tn' and email_confirmed_at is not null on conflict do nothing;
 select case when exists (select 1 from public.admins) then 'OK : base prête, compte admin actif.'
-  else 'Base prête, MAIS aucun compte admin : créez admin@immoblier.tn dans Authentication > Users puis relancez ce fichier.' end as resultat;
+  else 'Base prête, MAIS aucun compte admin : créez admin@immobilier.tn dans Authentication > Users puis relancez ce fichier.' end as resultat;

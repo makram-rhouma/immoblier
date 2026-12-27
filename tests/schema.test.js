@@ -12,7 +12,7 @@ await db.exec(`create role anon; create role authenticated;
   create table storage.objects (id int, bucket_id text, name text); alter table storage.objects enable row level security;
   grant usage on schema auth, storage to anon, authenticated; grant all on storage.objects to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;
-  insert into auth.users values ('${ADMIN}', 'admin@immoblier.tn', now()), ('${OTHER}', 'pirate@example.com', now());`);
+  insert into auth.users values ('${ADMIN}', 'admin@immobilier.tn', now()), ('${OTHER}', 'pirate@example.com', now());`);
 const sql = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
 await db.exec(sql); await db.exec(sql); // twice: re-running must be harmless
 const as = (role, uid, q, args) => db.transaction(async (t) => { await t.exec(`set local role ${role}; set local test.uid = '${uid}'`); return (await t.query(q, args)).rows; });
